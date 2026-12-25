@@ -1,0 +1,15 @@
+{
+  "sender": "Finanzamt Hildesheim",
+  "letterType": "TAX",
+  "summary": "The tax office needs two more documents to process your 2025 income tax return. If they do not arrive by 14 January 2027, the tax will be set using only the information already available, and some of the expenses you claimed may not be accepted.",
+  "requiredAction": "Send the requested documents to the tax office by post or through Mein ELSTER by 14 January 2027.",
+  "deadline": "2027-01-14",
+  "deadlineText": "bis zum 14.01.2027",
+  "amount": null,
+  "requiredDocuments": [
+    "Copy of your rental contract for the flat in Hildesheim",
+    "Certificate from your university showing the semester fees paid in 2025"
+  ],
+  "officeSearchQuery": "Finanzamt Hildesheim",
+  "confidence": 0.9
+}

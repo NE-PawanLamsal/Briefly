@@ -1,0 +1,102 @@
+@startuml Briefly_System_Architecture
+title Briefly – System Architecture
+
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #475569
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #334155
+hide stereotype
+
+' ---------- Styles per component type ----------
+skinparam actor {
+  BackgroundColor<<client>> #f1f5f9
+  BorderColor<<client>> #64748b
+  FontColor<<client>> #334155
+}
+skinparam rectangle {
+  RoundCorner 8
+  BackgroundColor<<frontend>> #dbeafe
+  BorderColor<<frontend>> #2563eb
+  FontColor<<frontend>> #1e3a8a
+  BackgroundColor<<gateway>> #fef3c7
+  BorderColor<<gateway>> #d97706
+  FontColor<<gateway>> #78350f
+  BackgroundColor<<service>> #dcfce7
+  BorderColor<<service>> #16a34a
+  FontColor<<service>> #14532d
+  BackgroundColor<<external>> #fee2e2
+  BorderColor<<external>> #dc2626
+  FontColor<<external>> #7f1d1d
+}
+skinparam database {
+  BackgroundColor<<database>> #f3e8ff
+  BorderColor<<database>> #9333ea
+  FontColor<<database>> #581c87
+}
+
+' ---------- Client ----------
+actor "User\n<size:10>Type: Client</size>" as User <<client>>
+
+package "Client Layer" {
+  rectangle "**Briefly App**\n<size:10>Type: Mobile Frontend</size>\n<size:10>Technology: Flutter</size>" as App <<frontend>>
+  rectangle "**On-device OCR**\n<size:10>Type: Mobile Library</size>\n<size:10>Technology: Google ML Kit</size>" as OCR <<frontend>>
+}
+
+' ---------- Internal system ----------
+package "Internal System (Docker Compose)" {
+  rectangle "**API Gateway**\n<size:10>Type: Gateway</size>\n<size:10>Technology: Spring Cloud Gateway</size>" as Gateway <<gateway>>
+
+  package "Backend Services" {
+    rectangle "**Document Service**\n<size:10>Type: Microservice (Orchestrator)</size>\n<size:10>Technology: Spring Boot</size>" as DocS <<service>>
+    rectangle "**AI Analysis Service**\n<size:10>Type: Microservice</size>\n<size:10>Technology: Spring Boot + Gen AI Java SDK</size>" as AIS <<service>>
+    rectangle "**Deadline Service**\n<size:10>Type: Microservice</size>\n<size:10>Technology: Spring Boot + iCal4j</size>" as DLS <<service>>
+    rectangle "**Location Service**\n<size:10>Type: Microservice</size>\n<size:10>Technology: Spring Boot</size>" as LocS <<service>>
+  }
+
+  database "**Database**\n<size:10>Type: Database</size>\n<size:10>Technology: PostgreSQL</size>\n<size:10>(one schema per service)</size>" as DB <<database>>
+}
+
+' ---------- External systems ----------
+package "External Systems" #fff7f7 {
+  rectangle "**Google Gemini API**\n<size:10>Type: External AI API</size>\n<size:10>Protocol: REST / HTTPS</size>" as Gemini <<external>>
+  rectangle "**OSM Nominatim**\n<size:10>Type: External Geocoding API</size>\n<size:10>Protocol: REST / HTTPS</size>" as Nominatim <<external>>
+  rectangle "**OSM Overpass API**\n<size:10>Type: External Map Data API</size>\n<size:10>Protocol: REST / HTTPS</size>" as Overpass <<external>>
+  rectangle "**OSM Tile Server**\n<size:10>Type: External Map Tiles</size>\n<size:10>Protocol: HTTPS</size>" as Tiles <<external>>
+}
+
+' ---------- Connections ----------
+User --> App : Touch / Camera
+App --> OCR : Image (local call)
+App --> Gateway : REST / HTTPS + JSON
+App --> Tiles : HTTPS (map tiles)
+
+Gateway --> DocS : REST / HTTP
+Gateway --> DLS : REST / HTTP
+Gateway --> LocS : REST / HTTP
+
+DocS --> AIS : REST / HTTP (OpenFeign)
+DocS --> DLS : REST / HTTP (OpenFeign)
+DocS --> LocS : REST / HTTP (OpenFeign)
+
+DocS --> DB : SQL / JPA
+AIS --> DB : SQL / JPA
+DLS --> DB : SQL / JPA
+LocS --> DB : SQL / JPA
+
+AIS --> Gemini : REST / HTTPS (structured JSON)
+LocS --> Nominatim : REST / HTTPS
+LocS --> Overpass : REST / HTTPS (Overpass QL)
+
+legend right
+  |= Colour |= Component type |
+  |<#dbeafe> | Frontend (mobile) |
+  |<#fef3c7> | Gateway |
+  |<#dcfce7> | Microservice |
+  |<#f3e8ff> | Database |
+  |<#fee2e2> | External system |
+endlegend
+@enduml

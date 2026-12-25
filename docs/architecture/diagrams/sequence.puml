@@ -1,0 +1,48 @@
+@startuml
+title Briefly – Letter Analysis Flow
+
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+skinparam sequenceArrowThickness 1
+autonumber
+
+actor "User" as U #f1f5f9
+
+box "Client Layer" #eff6ff
+  participant "Flutter App" as A #dbeafe
+end box
+
+box "Internal System (Docker Compose)" #f8fafc
+  participant "API Gateway" as G #fef3c7
+  participant "Document Service" as D #dcfce7
+  participant "AI Analysis Service" as AI #dcfce7
+  participant "Deadline Service" as DL #dcfce7
+  participant "Location Service" as L #dcfce7
+end box
+
+box "External Systems" #fff7f7
+  participant "Gemini API" as GM #fee2e2
+  participant "Nominatim / Overpass" as OSM #fee2e2
+end box
+
+U -> A : Take photo of letter
+A -> A : On-device OCR (ML Kit)
+A -> G : POST /api/documents (text)
+G -> D : Forward request
+D -> AI : POST /internal/analyse (text)
+AI -> AI : Check cache
+AI -> GM : POST models/gemini-3.8-flash:generateContent (JSON schema)
+GM --> AI : Structured JSON
+AI -> AI : Validate schema (retry on error / 429)
+AI --> D : Analysis result
+D -> DL : POST /api/deadlines
+D -> L : GET /api/offices?query=...&city=...
+L -> OSM : Geocode + opening hours
+OSM --> L : Address, coordinates, hours
+L --> D : Office info
+D --> G : Combined result
+G --> A : Response
+A --> U : Summary, deadline card, map
+@enduml
