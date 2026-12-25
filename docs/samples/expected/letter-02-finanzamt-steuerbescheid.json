@@ -1,0 +1,12 @@
+{
+  "sender": "Finanzamt Hildesheim",
+  "letterType": "TAX",
+  "summary": "This is your income tax assessment for 2025. You get a refund of 412.37 EUR, which the tax office will transfer to your bank account. If you disagree with the assessment, you can file an objection (Einspruch) within one month of receiving it.",
+  "requiredAction": "No action required.",
+  "deadline": null,
+  "deadlineText": null,
+  "amount": null,
+  "requiredDocuments": [],
+  "officeSearchQuery": "Finanzamt Hildesheim",
+  "confidence": 0.9
+}

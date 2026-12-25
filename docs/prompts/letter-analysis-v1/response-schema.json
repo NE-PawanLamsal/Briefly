@@ -1,0 +1,17 @@
+{
+  "type": "OBJECT",
+  "properties": {
+    "sender": { "type": "STRING", "description": "Issuing authority, German name exactly as printed in the letterhead; \"Unknown\" if unreadable." },
+    "letterType": { "type": "STRING", "enum": ["TAX", "RESIDENCE", "INSURANCE", "BROADCAST_FEE", "OTHER"] },
+    "summary": { "type": "STRING", "description": "Plain-English summary, 2-4 sentences, no personal identifiers." },
+    "requiredAction": { "type": "STRING", "description": "Imperative sentence, or \"No action required.\"" },
+    "deadline": { "type": "STRING", "nullable": true, "description": "Explicit date as YYYY-MM-DD, or null. Never calculated from a relative period." },
+    "deadlineText": { "type": "STRING", "nullable": true, "description": "Original German wording of the deadline, or null." },
+    "amount": { "type": "NUMBER", "nullable": true, "description": "Total EUR the reader must pay, or null." },
+    "requiredDocuments": { "type": "ARRAY", "items": { "type": "STRING" }, "description": "Documents to send or bring, plain English; [] if none." },
+    "officeSearchQuery": { "type": "STRING", "nullable": true, "description": "\"<office name> <city>\" in German, or null if no public counter." },
+    "confidence": { "type": "NUMBER", "description": "0 to 1." }
+  },
+  "required": ["sender", "letterType", "summary", "requiredAction", "deadline", "deadlineText", "amount", "requiredDocuments", "officeSearchQuery", "confidence"],
+  "propertyOrdering": ["sender", "letterType", "summary", "requiredAction", "deadline", "deadlineText", "amount", "requiredDocuments", "officeSearchQuery", "confidence"]
+}

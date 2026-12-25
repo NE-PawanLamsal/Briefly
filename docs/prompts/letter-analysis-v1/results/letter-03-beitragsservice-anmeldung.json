@@ -1,0 +1,12 @@
+{
+  "sender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "letterType": "BROADCAST_FEE",
+  "summary": "This letter confirms your registration for the German broadcast fee starting 01.10.2026. You must pay 55.08 EUR for the period between October and December 2026. If you receive BAföG, you can apply for an exemption.",
+  "requiredAction": "Transfer 55.08 EUR using your contributor number as the payment reference, or set up a direct debit mandate online.",
+  "deadline": "2027-01-15",
+  "deadlineText": "bis zum 15.01.2027",
+  "amount": 55.08,
+  "requiredDocuments": [],
+  "officeSearchQuery": null,
+  "confidence": 1.0
+}

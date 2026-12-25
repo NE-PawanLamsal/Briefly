@@ -1,0 +1,12 @@
+{
+  "sender": "Stadt Hildesheim – Steueramt",
+  "letterType": "OTHER",
+  "summary": "The city of Hildesheim is charging you 360.00 EUR for secondary residence tax for the year 2027. If Hildesheim is actually your main residence, you can change your address status at the Bürgeramt to avoid this tax. If you do not pay or update your registration, you may face reminder fees and enforcement.",
+  "requiredAction": "Pay 360.00 EUR to the city treasury quoting the payment reference from the letter, or change your registration to a primary residence at the Bürgeramt.",
+  "deadline": null,
+  "deadlineText": "innerhalb eines Monats nach Bekanntgabe dieses Bescheides",
+  "amount": 360.0,
+  "requiredDocuments": [],
+  "officeSearchQuery": "Steueramt Hildesheim",
+  "confidence": 0.95
+}

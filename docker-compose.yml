@@ -1,0 +1,98 @@
+# Starts the whole Briefly backend: docker compose up --build
+# Needs a .env file next to this one (copy .env.example).
+
+x-service: &service
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-db-env: &db-env
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: briefly
+  DB_USER: briefly
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: briefly
+      POSTGRES_USER: briefly
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql   # PostgreSQL 18 images keep their data below this path
+      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U briefly -d briefly"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-gateway:
+    build: { context: ./backend, args: { SERVICE: api-gateway } }
+    restart: unless-stopped
+    ports:
+      - "8080:8080"   # the only port the app will use
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      start_period: 40s
+      retries: 5
+
+  document-service:
+    <<: *service
+    build: { context: ./backend, args: { SERVICE: document-service } }
+    environment: *db-env
+    ports:
+      - "127.0.0.1:8081:8081"   # local only, for Swagger UI during development
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      start_period: 40s
+      retries: 5
+
+  ai-analysis-service:
+    <<: *service
+    build: { context: ./backend, args: { SERVICE: ai-analysis-service } }
+    environment: *db-env
+    ports:
+      - "127.0.0.1:8082:8082"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      start_period: 40s
+      retries: 5
+
+  deadline-service:
+    <<: *service
+    build: { context: ./backend, args: { SERVICE: deadline-service } }
+    environment: *db-env
+    ports:
+      - "127.0.0.1:8083:8083"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      start_period: 40s
+      retries: 5
+
+  location-service:
+    <<: *service
+    build: { context: ./backend, args: { SERVICE: location-service } }
+    environment: *db-env
+    ports:
+      - "127.0.0.1:8084:8084"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 3s
+      start_period: 40s
+      retries: 5
+
+volumes:
+  postgres-data:

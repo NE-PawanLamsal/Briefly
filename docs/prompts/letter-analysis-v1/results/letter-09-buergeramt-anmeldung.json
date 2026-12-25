@@ -1,0 +1,15 @@
+{
+  "sender": "Stadt Hildesheim – Bürgeramt",
+  "letterType": "OTHER",
+  "summary": "The Bürgeramt is requesting that you register your residence, as you missed the legal two-week deadline after moving in. You must book an appointment and register in person by January 18, 2027. If you fail to register, you may face a fine of up to 1,000.00 EUR.",
+  "requiredAction": "Book an appointment online and register your apartment in person at the Bürgeramt.",
+  "deadline": "2027-01-18",
+  "deadlineText": "bis zum 18.01.2027",
+  "amount": null,
+  "requiredDocuments": [
+    "Passport",
+    "Landlord confirmation (Wohnungsgeberbestätigung)"
+  ],
+  "officeSearchQuery": "Bürgeramt Hildesheim",
+  "confidence": 1.0
+}

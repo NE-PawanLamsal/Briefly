@@ -70,7 +70,7 @@ All versions are pinned. Versions were checked against Maven Central, pub.dev, D
 | Camera / gallery | `image_picker` | **1.2.4** | Taking or picking the letter photo |
 | Maps in app | **flutter_map** + `latlong2`, OpenStreetMap tiles | flutter_map **8.4.0** · latlong2 **0.10.1** | Showing the office location |
 | HTTP client (app) | `http` | **1.7.0** | Calls to the API Gateway |
-| Backend language | **Java** (Eclipse Temurin) | **21** LTS · image `eclipse-temurin:21.0.13_9-jre-alpine` | All microservices in one language |
+| Backend language | **Java** (Eclipse Temurin) | **21** LTS · runtime image `eclipse-temurin:21.0.13_9-jre-alpine` · build image `eclipse-temurin:21.0.13_9-jdk-alpine` | All microservices in one language |
 | Backend framework | **Spring Boot** | **4.2.1** | Base of all services |
 | Spring Cloud | Release train (BOM `spring-cloud-dependencies`) | **2026.0.1** ("Paddington") | Manages the versions of Gateway and OpenFeign |
 | API Gateway | **Spring Cloud Gateway** | via Spring Cloud **2026.0.1** | Single entry point, routing, token check |

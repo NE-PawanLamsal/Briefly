@@ -1,0 +1,14 @@
+{
+  "sender": "Ausländerbehörde Hildesheim",
+  "letterType": "RESIDENCE",
+  "summary": "The foreigners' office plans to refuse the extension of your residence permit, because you have not proven that you can pay your living costs for the next year. Your account shows 3,200.00 EUR, but at least 11,904.00 EUR for twelve months is required. Before it decides, you can respond. Your current permit is still valid until 31 March 2027.",
+  "requiredAction": "Send one of the requested proofs of funding to the foreigners' office by 15 January 2027.",
+  "deadline": "2027-01-15",
+  "deadlineText": "bis zum 15.01.2027",
+  "amount": null,
+  "requiredDocuments": [
+    "Proof of a blocked account with enough money, or a formal obligation letter (Verpflichtungserklärung) under section 68 of the Residence Act"
+  ],
+  "officeSearchQuery": "Ausländerbehörde Hildesheim",
+  "confidence": 0.85
+}

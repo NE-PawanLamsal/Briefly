@@ -1,0 +1,19 @@
+{
+  "sender": "Ausländerbehörde Hildesheim",
+  "letterType": "RESIDENCE",
+  "summary": "This letter confirms an appointment to extend your student residence permit, which expires on 28.02.2027. You must appear in person on 21.01.2027 with your original documents and pay a 93.00 EUR fee by card. If you cannot attend, you must cancel the appointment in advance to get a new date.",
+  "requiredAction": "Attend your appointment on 21.01.2027 at 09:30 with all required documents and pay the fee by card.",
+  "deadline": "2027-01-21",
+  "deadlineText": "Termin: Donnerstag, 21.01.2027, 09:30 Uhr",
+  "amount": 93.0,
+  "requiredDocuments": [
+    "Valid passport",
+    "Current residence permit",
+    "Current biometric passport photo",
+    "Certificate of enrolment for the winter semester 2026/27",
+    "Proof of financial resources (e.g. blocked account statement)",
+    "Proof of health insurance"
+  ],
+  "officeSearchQuery": "Ausländerbehörde Hildesheim",
+  "confidence": 0.98
+}

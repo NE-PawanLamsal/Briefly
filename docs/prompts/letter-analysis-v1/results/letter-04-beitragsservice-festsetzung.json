@@ -1,0 +1,12 @@
+{
+  "sender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "letterType": "BROADCAST_FEE",
+  "summary": "This is an official assessment notice demanding payment of unpaid broadcasting fees and a late fee totalling 118.16 EUR for the period from April to September 2026. If you do not pay, enforcement measures may be initiated against you. You have one month to file an objection, but doing so does not delay your obligation to pay.",
+  "requiredAction": "Transfer 118.16 EUR using your contributor number as the reference.",
+  "deadline": "2026-12-29",
+  "deadlineText": "bis zum 29.12.2026",
+  "amount": 118.16,
+  "requiredDocuments": [],
+  "officeSearchQuery": null,
+  "confidence": 1.0
+}

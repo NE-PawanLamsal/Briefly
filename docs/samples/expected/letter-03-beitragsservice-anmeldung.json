@@ -1,0 +1,12 @@
+{
+  "sender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "letterType": "BROADCAST_FEE",
+  "summary": "Your flat is now registered for the broadcasting fee from 1 October 2026. The fee is 18.36 EUR per month and is charged every three months. For October to December 2026 you owe 55.08 EUR. You can also pay by direct debit, and if you receive BAföG you can apply to be exempted.",
+  "requiredAction": "Transfer 55.08 EUR by 15 January 2027 and use your contributor number as the payment reference.",
+  "deadline": "2027-01-15",
+  "deadlineText": "bis zum 15.01.2027",
+  "amount": 55.08,
+  "requiredDocuments": [],
+  "officeSearchQuery": null,
+  "confidence": 0.9
+}

@@ -1,0 +1,12 @@
+{
+  "sender": "Stadt Hildesheim – Steueramt",
+  "letterType": "OTHER",
+  "summary": "The city charges you a second-home tax of 360.00 EUR for 2027, because your flat in Hildesheim is registered as a secondary residence. The tax is 10 percent of your yearly rent without utilities. If Hildesheim is actually your main home, you can change your registration at the citizens' office, and then no second-home tax is charged.",
+  "requiredAction": "Transfer 360.00 EUR to the city cash office within one month of receiving this notice and use the payment reference from the letter.",
+  "deadline": null,
+  "deadlineText": "innerhalb eines Monats nach Bekanntgabe dieses Bescheides",
+  "amount": 360.00,
+  "requiredDocuments": [],
+  "officeSearchQuery": "Steueramt Hildesheim",
+  "confidence": 0.9
+}

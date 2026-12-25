@@ -1,0 +1,28 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: deadline-service
+  datasource:
+    # Own schema "deadlines" in the shared PostgreSQL instance (architecture.md 1.2). Password only from the environment.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:briefly}?currentSchema=deadlines
+    username: ${DB_USER:briefly}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: deadlines
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  show-actuator: true

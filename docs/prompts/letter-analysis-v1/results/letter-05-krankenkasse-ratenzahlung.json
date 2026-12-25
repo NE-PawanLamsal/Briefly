@@ -1,0 +1,12 @@
+{
+  "sender": "AOK Niedersachsen",
+  "letterType": "INSURANCE",
+  "summary": "Your health insurance has approved an installment payment plan for your unpaid contributions from July to September 2026, totaling 456.00 EUR. You must pay this in four monthly installments of 114.00 EUR each, due on the 15th of each month from January to April 2027, alongside your regular ongoing monthly payments. If you fail to pay any installment on time, the entire remaining balance becomes due immediately.",
+  "requiredAction": "Pay the first installment of 114.00 EUR by bank transfer using your insurance number as reference.",
+  "deadline": "2027-01-15",
+  "deadlineText": "fällig am 15.01.2027",
+  "amount": 114.0,
+  "requiredDocuments": [],
+  "officeSearchQuery": "AOK Servicecenter Hildesheim",
+  "confidence": 0.95
+}

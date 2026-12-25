@@ -1,0 +1,12 @@
+{
+  "sender": "AOK Niedersachsen",
+  "letterType": "INSURANCE",
+  "summary": "Your health insurer agrees that you can pay your unpaid contributions for July to September 2026 (456.00 EUR in total) in four instalments of 114.00 EUR, due on 15 January, 15 February, 15 March and 15 April 2027. If you miss an instalment, the whole remaining amount is due at once. Keep paying your normal monthly contributions as well.",
+  "requiredAction": "Transfer the first instalment of 114.00 EUR by 15 January 2027 and use your insurance number as the payment reference.",
+  "deadline": "2027-01-15",
+  "deadlineText": "1. Rate: 114,00 € fällig am 15.01.2027",
+  "amount": 114.00,
+  "requiredDocuments": [],
+  "officeSearchQuery": "AOK Servicecenter Hildesheim",
+  "confidence": 0.9
+}

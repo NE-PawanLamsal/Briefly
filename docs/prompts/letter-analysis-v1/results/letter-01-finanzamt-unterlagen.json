@@ -1,0 +1,15 @@
+{
+  "sender": "Finanzamt Hildesheim",
+  "letterType": "TAX",
+  "summary": "The tax office needs additional documents to process your 2025 income tax return. If you do not submit them by the deadline, your taxes will be calculated without considering these expenses.",
+  "requiredAction": "Submit a copy of your rental agreement and your university certificate of paid semester fees by post or via Mein ELSTER.",
+  "deadline": "2027-01-14",
+  "deadlineText": "bis zum 14.01.2027",
+  "amount": null,
+  "requiredDocuments": [
+    "Copy of rental agreement for the apartment in Hildesheim",
+    "Certificate from university regarding semester fees paid in 2025"
+  ],
+  "officeSearchQuery": "Finanzamt Hildesheim",
+  "confidence": 0.95
+}

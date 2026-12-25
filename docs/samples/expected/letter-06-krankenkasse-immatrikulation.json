@@ -1,0 +1,15 @@
+{
+  "sender": "AOK Niedersachsen",
+  "letterType": "INSURANCE",
+  "summary": "Your health insurer has not received confirmation from your university that you are enrolled for the winter semester 2026/27. If you do not send the documents in time, you will be insured as a voluntary member and pay a much higher monthly contribution.",
+  "requiredAction": "Send the requested documents to the health insurer by post or upload them in the Meine AOK app within four weeks of receiving this letter.",
+  "deadline": null,
+  "deadlineText": "innerhalb von vier Wochen nach Erhalt dieses Schreibens",
+  "amount": null,
+  "requiredDocuments": [
+    "Certificate of enrolment for the winter semester 2026/27",
+    "Copy of your passport (photo page)"
+  ],
+  "officeSearchQuery": "AOK Servicecenter Hildesheim",
+  "confidence": 0.9
+}

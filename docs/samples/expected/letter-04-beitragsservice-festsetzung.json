@@ -1,0 +1,12 @@
+{
+  "sender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "letterType": "BROADCAST_FEE",
+  "summary": "You did not pay the broadcasting fee for April to September 2026. The fee of 110.16 EUR plus a late-payment surcharge of 8.00 EUR has now been formally set, so you owe 118.16 EUR. If you do not pay in time, the debt can be collected by enforcement. You can object (Widerspruch) within one month, but you still have to pay.",
+  "requiredAction": "Transfer 118.16 EUR by 29 December 2026 and use your contributor number as the payment reference.",
+  "deadline": "2026-12-29",
+  "deadlineText": "bis zum 29.12.2026",
+  "amount": 118.16,
+  "requiredDocuments": [],
+  "officeSearchQuery": null,
+  "confidence": 0.9
+}
