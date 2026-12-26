@@ -1,0 +1,15 @@
+{
+  "sender": "AOK Niedersachsen",
+  "letterType": "INSURANCE",
+  "summary": "The health insurance requires proof of your enrolment for the winter semester 2026/27 because they have not received an electronic notice from your university. If you do not send the documents in time, your insurance status will change to voluntary membership, which has a significantly higher monthly fee.",
+  "requiredAction": "Send your certificate of enrolment and a copy of your passport within four weeks of receiving this letter.",
+  "deadline": null,
+  "deadlineText": "innerhalb von vier Wochen nach Erhalt dieses Schreibens",
+  "amount": null,
+  "requiredDocuments": [
+    "Certificate of enrolment for the winter semester 2026/27",
+    "Copy of your passport (page with photo)"
+  ],
+  "officeSearchQuery": "AOK Servicecenter Hildesheim",
+  "confidence": 0.95
+}

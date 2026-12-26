@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Starts the service without a database and checks the health endpoint and the OpenAPI docs. */
@@ -20,6 +21,9 @@ class DocumentApplicationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private DocumentRepository documents;
 
     @Test
     void healthEndpointReportsUp() throws Exception {

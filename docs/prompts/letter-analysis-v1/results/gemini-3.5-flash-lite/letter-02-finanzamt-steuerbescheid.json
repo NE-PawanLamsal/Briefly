@@ -1,0 +1,12 @@
+{
+  "sender": "Finanzamt Hildesheim",
+  "letterType": "TAX",
+  "summary": "This tax assessment notice for the year 2025 shows a tax refund of 412.37 EUR. The money will be transferred to your bank account automatically. No action is required from you, though you have one month to appeal if you disagree.",
+  "requiredAction": "No action required.",
+  "deadline": null,
+  "deadlineText": null,
+  "amount": null,
+  "requiredDocuments": [],
+  "officeSearchQuery": "Finanzamt Hildesheim",
+  "confidence": 1.0
+}

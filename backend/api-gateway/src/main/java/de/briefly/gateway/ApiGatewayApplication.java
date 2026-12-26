@@ -3,7 +3,7 @@ package de.briefly.gateway;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-/** Single entry point for the app. Routes to the services are added with the services (milestone 2.2 onwards). */
+/** Single entry point for the app. The routes are in application.yml. */
 @SpringBootApplication
 public class ApiGatewayApplication {
 

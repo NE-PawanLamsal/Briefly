@@ -11,9 +11,21 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: update   # creates the table on the first start and adds new columns later
     properties:
       hibernate:
         default_schema: documents
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 65000   # longer than the 60 s Gemini timeout, so the AI service can report the error itself
+
+briefly:
+  ai-analysis-url: ${AI_ANALYSIS_URL:http://localhost:8082}
 
 management:
   endpoints:

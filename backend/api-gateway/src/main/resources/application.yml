@@ -4,6 +4,20 @@ server:
 spring:
   application:
     name: api-gateway
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 70s   # longer than the 65 s of the Document Service, so its error message reaches the app
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # Only /api/** paths are public. /internal/** has no route on purpose (architecture.md 1.5).
+          routes:
+            - id: document-service
+              uri: ${DOCUMENT_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/documents,/api/documents/**
 
 management:
   endpoints:

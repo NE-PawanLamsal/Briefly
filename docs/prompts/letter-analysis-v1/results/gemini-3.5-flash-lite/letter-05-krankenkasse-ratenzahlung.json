@@ -1,0 +1,12 @@
+{
+  "sender": "AOK Niedersachsen",
+  "letterType": "INSURANCE",
+  "summary": "Your health insurance has approved your request to pay your overdue contributions of 456.00 EUR in four monthly instalments of 114.00 EUR each. The instalments are due on the 15th of January, February, March, and April 2027. If you miss a payment, the entire remaining balance will become due immediately.",
+  "requiredAction": "Pay each instalment on time using the payment reference from the letter, and continue paying your regular monthly contributions as usual.",
+  "deadline": "2027-01-15",
+  "deadlineText": "15.01.2027",
+  "amount": 114.0,
+  "requiredDocuments": [],
+  "officeSearchQuery": "AOK Servicecenter Hildesheim",
+  "confidence": 0.95
+}
