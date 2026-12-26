@@ -79,7 +79,7 @@ All versions are pinned. Versions were checked against Maven Central, pub.dev, D
 | Validation | **Jakarta Bean Validation** (`spring-boot-starter-validation`) | via Spring Boot **4.2.1** | Validating AI output and request data |
 | API documentation | **springdoc-openapi** (`springdoc-openapi-starter-webmvc-ui`) | **3.3.1** | OpenAPI documentation per service (Swagger UI) |
 | AI SDK | **Google Gen AI Java SDK** (`com.google.genai:google-genai`) | **2.12.0** | Calling Gemini |
-| AI model | **Gemini 3.8 Flash** | model ID **`gemini-3.8-flash`** (stable, not an alias such as `gemini-flash-latest`) | Letter analysis with structured JSON output |
+| AI model | **Gemini 3.6 Flash**, fallback **Gemini 3.5 Flash-Lite** | model IDs **`gemini-3.6-flash`** and **`gemini-3.5-flash-lite`** (both stable, not an alias such as `gemini-flash-latest`; changed on 26.12.2026) | Letter analysis with structured JSON output |
 | Database | **PostgreSQL** + **Spring Data JPA** | image `postgres:18.7-alpine` · JDBC driver `org.postgresql:postgresql` **42.7.15** | Storing letters, results and deadlines |
 | Calendar export | **iCal4j** (`org.mnode.ical4j:ical4j`) | **4.5.2** | Calendar files |
 | Containerisation | **Docker** + **Docker Compose** | Compose file format v2 (`docker compose`) | Running all services locally |
@@ -87,7 +87,7 @@ All versions are pinned. Versions were checked against Maven Central, pub.dev, D
 | Development tools | **Claude Code**, IntelliJ IDEA / VS Code, Android Studio | – | AI-assisted development (course requirement) |
 | Version control | **Git** + GitHub/GitLab | – | Code repository (deliverable) |
 
-The Gemini model ID is configured in one place (`GEMINI_MODEL=gemini-3.8-flash` in `.env` / `application.yml`) so the same value is used by the code, the prompt logs and the evaluation script.
+The Gemini model IDs are configured in one place (`GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL` in `.env`). The AI Analysis Service starts with the main model and switches to the fallback after two HTTP 429 or 503 answers in a row, until it is restarted. The evaluation script does the same.
 
 ---
 
@@ -95,7 +95,7 @@ The Gemini model ID is configured in one place (`GEMINI_MODEL=gemini-3.8-flash` 
 
 | API | Purpose | Endpoint(s) used | Access / Cost | Notes |
 |-----|---------|------------------|---------------|-------|
-| **Google Gemini API** (`gemini-3.8-flash`) | Analyses the letter text and returns structured JSON (summary, deadline, amount, action) | `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent` | Free tier with an API key from Google AI Studio | Limits apply per project and are listed in AI Studio. Pinned to the stable model `gemini-3.8-flash` (no preview models, no `-latest` aliases). On the free tier, inputs may be used by Google to improve its products → test data only. |
+| **Google Gemini API** (`gemini-3.6-flash`, fallback `gemini-3.5-flash-lite`) | Analyses the letter text and returns structured JSON (summary, deadline, amount, action) | `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent` | Free tier with an API key from Google AI Studio | Limits apply per project and are listed in AI Studio. The models are pinned in section 3 (no preview models, no `-latest` aliases). On the free tier, inputs may be used by Google to improve its products → test data only. |
 | **OpenStreetMap Nominatim** | Turns the office name/address into coordinates and a full address | `GET https://nominatim.openstreetmap.org/search?q=...&format=json` | Free, no key | Usage policy: max. 1 request/second, a valid User-Agent header is required, results should be cached. |
 | **OpenStreetMap Overpass API** | Finds offices near a location and reads their `opening_hours` tags | `POST https://overpass-api.de/api/interpreter` (Overpass QL) | Free, no key | Fair-use limits on public servers. Opening hours are not available for every office → app must handle missing data. |
 | **OpenStreetMap Tile Server** | Map background in the app | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | Free, no key | Tile usage policy applies (attribution, no heavy use). |
@@ -110,6 +110,7 @@ The Gemini model ID is configured in one place (`GEMINI_MODEL=gemini-3.8-flash` 
 |------|--------|-----------|
 | Gemini free-tier limits reached | Analysis temporarily unavailable | On-device OCR (text only), caching, mock mode during development, retry with backoff (Resilience4j), clear user message |
 | AI returns wrong or invalid data (hallucination) | User gets misleading information | Strict JSON schema, Bean Validation, confidence score, "not legal advice" disclaimer, original text always visible |
+| **Known limitation:** the fallback model `gemini-3.5-flash-lite` is less accurate (9 of 10 sample letters pass) | After a switch, a city tax letter can get the wrong letter type and office search, and a summary can contain a small mistake. Deadlines and amounts were correct for all 10 letters | Accepted for now. A later prompt version fixes it (milestone 6.1). Details: [`prompts/letter-analysis-v1/README.md`](prompts/letter-analysis-v1/README.md) |
 | Poor photo / OCR quality | Analysis fails | Image quality hints in the camera screen, image fallback to Gemini |
 | Office not found or no opening hours in OSM | Missing location info | Show the address only, or a "search on map" fallback |
 | Too much infrastructure for one developer | Delays | Start with the MVP (FR-01 to FR-09), add the "should" and "could" features later |

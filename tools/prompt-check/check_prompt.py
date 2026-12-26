@@ -7,9 +7,11 @@ using the comparison rules in docs/samples/README.md. Python standard library on
   python tools/prompt-check/check_prompt.py --live          # call Gemini for every letter, then check
   python tools/prompt-check/check_prompt.py --live 01 07    # call Gemini only for letters 01 and 07
 
-Answers are saved in docs/prompts/<prompt>/results/. Answers copied by hand from Google AI Studio
+Answers are saved in docs/prompts/<prompt>/results/<model>/. Without --live, the answers of every model are
+checked. Answers copied by hand from Google AI Studio
 can be saved there as letter-NN-....json and checked the same way.
---live reads GEMINI_API_KEY and GEMINI_MODEL from the environment or from .env and uses the free quota.
+--live reads GEMINI_API_KEY, GEMINI_MODEL and GEMINI_FALLBACK_MODEL from the environment or from .env and
+uses the free quota. After two HTTP 429 or 503 in a row it continues with the fallback model.
 """
 import argparse
 import json
@@ -30,6 +32,7 @@ ID_LABELS = ("Steuernummer", "Steuer-ID", "Beitragsnummer", "Versichertennummer"
              "Geschäftszeichen", "Kassenzeichen", "Geburtsdatum")
 SECONDS_BETWEEN_CALLS = 6  # stays well below the free-tier requests-per-minute limit
 TIMEOUT_SECONDS = 60
+BUSY_ANSWERS_BEFORE_SWITCH = 2  # same rule as in the AI Analysis Service
 
 
 def load_env():
@@ -43,11 +46,8 @@ def load_env():
     return env
 
 
-def call_gemini(prompt_dir, letter_text, env):
+def call_gemini(prompt_dir, letter_text, key, model):
     """Returns (answer_dict, None) or (None, error_message). Never raises for API problems."""
-    key, model = env.get("GEMINI_API_KEY"), env.get("GEMINI_MODEL")
-    if not key or not model:
-        return None, "GEMINI_API_KEY or GEMINI_MODEL is not set"
     body = {
         "systemInstruction": {"parts": [{"text": (prompt_dir / "system-instruction.md").read_text(encoding="utf-8")}]},
         "contents": [{"role": "user", "parts": [{"text": "Letter text:\n<<<\n" + letter_text + "\n>>>"}]}],
@@ -148,6 +148,70 @@ def compare(actual, expected, letter_text):
     return diffs
 
 
+def call_live(prompt_dir, letters, env, call=call_gemini, sleep=time.sleep):
+    """Sends the letters and saves the answers. Returns the models that answered."""
+    key = env.get("GEMINI_API_KEY")
+    models = [env.get("GEMINI_MODEL"), env.get("GEMINI_FALLBACK_MODEL")]
+    if not key or not all(models):
+        print("ERROR GEMINI_API_KEY, GEMINI_MODEL or GEMINI_FALLBACK_MODEL is not set")
+        return []
+    model, busy, used, first = models[0], 0, [], True
+    for letter in letters:
+        while True:
+            if not first:
+                sleep(SECONDS_BETWEEN_CALLS)
+            first = False
+            answer, error = call(prompt_dir, letter.read_text(encoding="utf-8"), key, model)
+            if not error:
+                busy = 0
+                result_file = prompt_dir / "results" / model / f"{letter.stem}.json"
+                result_file.parent.mkdir(parents=True, exist_ok=True)
+                result_file.write_text(json.dumps(answer, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                print(f"SAVED {letter.stem} ({model})")
+                if model not in used:
+                    used.append(model)
+                break
+            print(f"ERROR {letter.stem} ({model}): {error}")
+            if not error.startswith(("HTTP 429", "HTTP 503")):
+                break
+            if model == models[1]:
+                print("      Stopped to save quota; the remaining letters were not sent.")
+                return used
+            busy += 1
+            if busy >= BUSY_ANSWERS_BEFORE_SWITCH:
+                model = models[1]
+                print(f"      Busy {busy} times in a row, continuing with {model}.")
+    return used
+
+
+def check_saved(results_dir, letters):
+    """Checks the saved answers of one model. Returns how many letters pass."""
+    print(f"\n{results_dir.name}")
+    passed = saved = 0
+    for letter in letters:
+        result_file = results_dir / f"{letter.stem}.json"
+        if not result_file.exists():
+            print(f"SKIP  {letter.stem}: no saved answer")
+            continue
+        saved += 1
+        try:
+            actual = json.loads(result_file.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            print(f"FAIL  {letter.stem}\n      - saved answer is not valid JSON: {e}")
+            continue
+        expected = json.loads((SAMPLES / "expected" / f"{letter.stem}.json").read_text(encoding="utf-8"))
+        problems = schema_errors(actual) or compare(actual, expected, letter.read_text(encoding="utf-8"))
+        if problems:
+            print(f"FAIL  {letter.stem}")
+            for p in problems:
+                print(f"      - {p}")
+        else:
+            passed += 1
+            print(f"PASS  {letter.stem}")
+    print(f"{passed} of {saved} saved answers pass the automatic checks.")
+    return passed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("letters", nargs="*", help="letter numbers such as 01 07 (default: all)")
@@ -156,50 +220,17 @@ def main():
     args = parser.parse_args()
 
     prompt_dir = ROOT / "docs" / "prompts" / args.prompt
-    results_dir = prompt_dir / "results"
-    results_dir.mkdir(exist_ok=True)
     letters = sorted((SAMPLES / "letters").glob("letter-*.txt"))
     if args.letters:
         letters = [p for p in letters if p.stem.split("-")[1] in args.letters]
-    env = load_env() if args.live else {}
+    if args.live:
+        models = call_live(prompt_dir, letters, load_env())
+    else:
+        models = sorted(p.name for p in (prompt_dir / "results").iterdir() if p.is_dir())
 
-    passed = 0
-    for i, letter in enumerate(letters):
-        letter_text = letter.read_text(encoding="utf-8")
-        result_file = results_dir / f"{letter.stem}.json"
-        if args.live:
-            if i:
-                time.sleep(SECONDS_BETWEEN_CALLS)
-            answer, error = call_gemini(prompt_dir, letter_text, env)
-            if error:
-                print(f"ERROR {letter.stem}: {error}")
-                if error.startswith(("HTTP 429", "HTTP 503")) or "not set" in error:
-                    print("      Stopped to save quota; the remaining letters were not sent.")
-                    break
-                continue
-            result_file.write_text(json.dumps(answer, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        if not result_file.exists():
-            print(f"SKIP  {letter.stem}: no saved answer")
-            continue
-        try:
-            actual = json.loads(result_file.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as e:
-            print(f"FAIL  {letter.stem}\n      - saved answer is not valid JSON: {e}")
-            continue
-        expected = json.loads((SAMPLES / "expected" / f"{letter.stem}.json").read_text(encoding="utf-8"))
-        problems = schema_errors(actual)
-        if not problems:
-            problems = compare(actual, expected, letter_text)
-        if problems:
-            print(f"FAIL  {letter.stem}")
-            for p in problems:
-                print(f"      - {p}")
-        else:
-            passed += 1
-            print(f"PASS  {letter.stem}")
-    print(f"\n{passed} of {len(letters)} letters pass the automatic checks. "
-          "summary, requiredAction and the wording of requiredDocuments still need a manual check.")
-    return 0 if passed == len(letters) else 1
+    passed = [check_saved(prompt_dir / "results" / model, letters) for model in models]
+    print("\nsummary, requiredAction and the wording of requiredDocuments still need a manual check.")
+    return 0 if sum(passed) >= len(letters) * max(len(models), 1) else 1
 
 
 if __name__ == "__main__":

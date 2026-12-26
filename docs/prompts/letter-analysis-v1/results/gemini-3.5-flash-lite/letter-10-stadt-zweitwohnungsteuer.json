@@ -1,0 +1,12 @@
+{
+  "sender": "Stadt Hildesheim – Steueramt",
+  "letterType": "TAX",
+  "summary": "This letter informs you about the secondary residence tax (Zweitwohnungsteuer) for the year 2027 amounting to 360.00 EUR. You must pay this amount within one month after receiving this notice. If Hildesheim is actually your main residence, you can update your registration at the Bürgeramt to avoid this tax.",
+  "requiredAction": "Pay 360.00 EUR to the city treasury within one month and include the payment reference from the letter.",
+  "deadline": null,
+  "deadlineText": "innerhalb eines Monats nach Bekanntgabe dieses Bescheides",
+  "amount": 360.0,
+  "requiredDocuments": [],
+  "officeSearchQuery": "Stadt Hildesheim Hildesheim",
+  "confidence": 0.95
+}

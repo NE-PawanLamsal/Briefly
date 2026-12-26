@@ -1,0 +1,14 @@
+{
+  "sender": "Ausländerbehörde Hildesheim",
+  "letterType": "RESIDENCE",
+  "summary": "The immigration office is considering rejecting your application to extend your residence permit because proof of financial support is currently insufficient. You need to show a blocked account or a formal obligation letter covering twelve months, as the required amount is 11.904,00 EUR. If you do not provide the requested proof, your application may be refused.",
+  "requiredAction": "Submit proof of a blocked account or a formal obligation letter by the deadline.",
+  "deadline": "2027-01-15",
+  "deadlineText": "bis zum 15.01.2027",
+  "amount": null,
+  "requiredDocuments": [
+    "Proof of a blocked account with sufficient funds or a formal obligation letter"
+  ],
+  "officeSearchQuery": "Ausländerbehörde Hildesheim",
+  "confidence": 1.0
+}

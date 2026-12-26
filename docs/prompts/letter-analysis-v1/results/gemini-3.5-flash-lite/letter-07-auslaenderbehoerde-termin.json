@@ -1,0 +1,19 @@
+{
+  "sender": "Ausländerbehörde Hildesheim",
+  "letterType": "RESIDENCE",
+  "summary": "Your residence permit for study purposes expires on 28.02.2027, and the authority has scheduled an appointment for your extension on 21.01.2027 at 09:30. A fee of 93.00 EUR must be paid by card during the appointment. You must bring all listed documents in their original form.",
+  "requiredAction": "Attend the appointment on 21.01.2027 with all required documents and a card to pay the 93.00 EUR fee.",
+  "deadline": "2027-01-21",
+  "deadlineText": "Donnerstag, 21.01.2027, 09:30 Uhr",
+  "amount": 93.0,
+  "requiredDocuments": [
+    "valid passport",
+    "current residence permit",
+    "current biometric passport photo",
+    "enrollment certificate for the winter semester 2026/27",
+    "proof of financial support, such as a blocked account statement",
+    "proof of health insurance"
+  ],
+  "officeSearchQuery": "Ausländerbehörde Hildesheim",
+  "confidence": 1.0
+}

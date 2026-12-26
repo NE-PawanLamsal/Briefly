@@ -33,7 +33,27 @@ This table is the single source of truth for endpoint names. The sequence diagra
 | Deadline | GET | `/api/deadlines/{id}/ics` | Download the calendar file |
 | Location | GET | `/api/offices?query=...&city=...` | Find an office with address and opening hours |
 
-### 1.6 AI Output Schema (draft)
+**`POST /api/documents`**
+- Request: `{"text": "<letter text>"}`, not blank, at most 20,000 characters. The optional image follows with FR-10.
+- Response: HTTP 201 with `id`, `status` (`OPEN` or `DONE`), `createdAt`, `text` and `analysis` (the JSON of §1.6).
+- The letter is stored only after the analysis succeeded. A failed analysis stores nothing and returns 429, 502, 503 or 504 with the meaning below, in the same error format.
+
+**`POST /internal/analyse`**
+- Request: `{"text": "<letter text>"}`, not blank, at most 20,000 characters. Response: the JSON of §1.6.
+- Errors use Spring's standard `ProblemDetail` JSON (`application/problem+json` with `status`, `title`, `detail`):
+
+| Status | Meaning |
+|--------|---------|
+| 400 | The text is missing, blank or too long |
+| 429 | The Gemini limit is reached, for the fallback model too |
+| 502 | Gemini rejected the request, or its answer broke a rule of §1.6–1.7 |
+| 503 | Gemini is overloaded (the fallback model too) or cannot be reached |
+| 504 | Gemini did not answer within 60 seconds |
+
+- `AI_MODE=mock` (default) returns the saved answer of the matching sample letter from `docs/samples/`. Any other text gets `sender` = `"Unknown"` and `confidence` = 0. `AI_MODE=gemini` calls Gemini with the prompt from `docs/prompts/`. Answers from both modes pass the same checks.
+- **Fallback model:** the service starts with `GEMINI_MODEL`. An HTTP 429 or 503 is retried immediately. After two of them in a row, also across two letters, the service uses `GEMINI_FALLBACK_MODEL` until it is restarted. A successful answer sets the count back to zero. All tries for one letter share the 60 seconds.
+
+### 1.6 AI Output Schema
 The AI Analysis Service requests and validates this structure:
 
 | Field | Type | Required | Example |
@@ -68,6 +88,7 @@ The prompt and the Bean Validation layer both follow these rules. German terms a
 - An appointment date (*Termin*) at an office counts as the deadline.
 - A date in the past is still returned as written; the app flags it as overdue.
 - No deadline at all → `deadline` = `null`, `deadlineText` = `null`.
+- The backend enforces the "never guess" rule: if `deadline` is not a date printed in the letter text, the whole answer is rejected.
 
 **`amount`**
 - The total the user must **pay**, in EUR, as a number with a dot as the decimal separator ("1.234,56 €" → `1234.56`).

@@ -1,0 +1,12 @@
+{
+  "sender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "letterType": "BROADCAST_FEE",
+  "summary": "This letter confirms the registration of your apartment for the broadcast fee starting from 01.10.2026. You are required to pay a total of 55.08 EUR for the period up to 31.12.2026. If you do not pay by the deadline, you may receive a reminder fee. The regular monthly fee is 18.36 EUR, billed quarterly.",
+  "requiredAction": "Transfer the amount of 55.08 EUR using your contributor number as the payment reference.",
+  "deadline": "2027-01-15",
+  "deadlineText": "bis zum 15.01.2027",
+  "amount": 55.08,
+  "requiredDocuments": [],
+  "officeSearchQuery": null,
+  "confidence": 1.0
+}

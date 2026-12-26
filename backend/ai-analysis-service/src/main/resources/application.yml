@@ -15,6 +15,21 @@ spring:
       hibernate:
         default_schema: analysis_cache
 
+briefly:
+  ai:
+    # mock: saved sample answers, no Gemini call. gemini: real calls, uses the free quota.
+    mode: ${AI_MODE:mock}
+    # The defaults fit a start from this module's folder. Docker Compose mounts both folders and sets the paths.
+    prompt-dir: ${PROMPT_DIR:../../docs/prompts/letter-analysis-v1}
+    samples-dir: ${SAMPLES_DIR:../../docs/samples}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:}
+      # Used until the next restart after the main model answered HTTP 429 or 503 twice in a row
+      fallback-model: ${GEMINI_FALLBACK_MODEL:}
+      base-url: https://generativelanguage.googleapis.com
+      timeout: 60s   # for all tries of one letter together
+
 management:
   endpoints:
     web:

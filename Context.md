@@ -19,6 +19,6 @@
 | Sample letters and expected JSON | [`docs/samples/`](docs/samples/README.md) |
 
 ## Key constraints
-- Gemini model ID: **`gemini-3.8-flash`** (pinned; read from `GEMINI_MODEL`, never hard-coded elsewhere).
+- Gemini model IDs: **`gemini-3.6-flash`** (main) and **`gemini-3.5-flash-lite`** (fallback after two HTTP 429 or 503 in a row). Both are pinned and read from `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL`, never hard-coded elsewhere.
 - Backend: Java 21, Spring Boot 4.2.1, Spring Cloud 2026.0.1. App: Flutter 3.50.4. Do not change versions without updating `docs/project-overview.md` first.
 - Endpoint paths must match `architecture.md` §1.5 exactly. If code and docs disagree, ask the developer instead of guessing.

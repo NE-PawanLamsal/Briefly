@@ -33,9 +33,9 @@ A -> G : POST /api/documents (text)
 G -> D : Forward request
 D -> AI : POST /internal/analyse (text)
 AI -> AI : Check cache
-AI -> GM : POST models/gemini-3.8-flash:generateContent (JSON schema)
+AI -> GM : POST models/{model}:generateContent (JSON schema)
 GM --> AI : Structured JSON
-AI -> AI : Validate schema (retry on error / 429)
+AI -> AI : Validate schema (retry on error, fallback model on 429 / 503)
 AI --> D : Analysis result
 D -> DL : POST /api/deadlines
 D -> L : GET /api/offices?query=...&city=...

@@ -107,5 +107,7 @@ The ticket that creates a build, test or start command also adds it here.
 - Show container health: docker compose ps
 - Stop the backend: docker compose down (add -v to also delete the database)
 - Run the backend tests with JDK 21 or newer: cd backend, then ./mvnw test
-- Run the backend tests without a local JDK 21: cd backend, then docker run --rm -v "$PWD:/build" -v briefly-m2:/root/.m2 -w /build eclipse-temurin:21.0.13_9-jdk-alpine sh ./mvnw -B test
+- Run the backend tests without a local JDK 21, from the project folder (the tests read docs/): docker run --rm -v "$PWD:/repo" -v briefly-m2:/root/.m2 -w /repo/backend eclipse-temurin:21.0.13_9-jdk-alpine sh ./mvnw -B test
+- Smoke test of the running backend in mock mode (gateway, AI service, database; adds 10 letters to the database): python tools/smoke-test/check_backend.py
+- Switch the AI Analysis Service between saved answers and real Gemini calls: set AI_MODE=mock (default) or AI_MODE=gemini in .env, then docker compose up -d. Real calls use the free quota, ask Pawan first.
 - Ports: gateway 8080, document 8081, ai-analysis 8082, deadline 8083, location 8084. Health: /actuator/health. Swagger UI: /swagger-ui.html on 8081 to 8084.

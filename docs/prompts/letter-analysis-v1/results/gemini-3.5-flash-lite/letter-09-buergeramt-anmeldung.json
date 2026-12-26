@@ -1,0 +1,15 @@
+{
+  "sender": "Stadt Hildesheim – Bürgeramt",
+  "letterType": "OTHER",
+  "summary": "This letter from the residents' registration office states that you missed the deadline to register your new apartment. If you do not register by the given date, you may face a fine of up to 1,000.00 EUR.",
+  "requiredAction": "Book an appointment online and register your apartment in person by the deadline.",
+  "deadline": "2027-01-18",
+  "deadlineText": "bis zum 18.01.2027",
+  "amount": null,
+  "requiredDocuments": [
+    "Your passport",
+    "The landlord's confirmation of move-in"
+  ],
+  "officeSearchQuery": "Bürgeramt Hildesheim",
+  "confidence": 1.0
+}
