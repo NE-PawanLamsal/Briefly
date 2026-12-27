@@ -35,8 +35,37 @@ This table is the single source of truth for endpoint names. The sequence diagra
 
 **`POST /api/documents`**
 - Request: `{"text": "<letter text>"}`, not blank, at most 20,000 characters. The optional image follows with FR-10.
-- Response: HTTP 201 with `id`, `status` (`OPEN` or `DONE`), `createdAt`, `text` and `analysis` (the JSON of §1.6).
+- Response: HTTP 201 with the combined result, called a *letter* below: `id`, `status` (`OPEN` or `DONE`), `createdAt`, `text`, `analysis` (the JSON of §1.6), `deadline` and `office`.
+- `deadline` has `id` (for the calendar file), `title` and `date`. The orchestrator creates it with `POST /api/deadlines` if `analysis.deadline` is a date. Otherwise it is `null`.
+- `office` has `name`, `address`, `latitude`, `longitude` and `openingHours`. The orchestrator searches it with `analysis.officeSearchQuery`. It is `null` if there is no search query or no matching office.
+- If the Deadline or Location Service fails, the letter is still stored and that part is `null`. The app can tell: `analysis.deadline` or `analysis.officeSearchQuery` is set, but `deadline` or `office` is `null`. Such an `office` means "not found or not available right now". The search is not repeated later for a stored letter, but the app can call `GET /api/offices` or `POST /api/deadlines` itself.
 - The letter is stored only after the analysis succeeded. A failed analysis stores nothing and returns 429, 502, 503 or 504 with the meaning below, in the same error format.
+
+**`GET /api/documents`**
+- Response: HTTP 200 with a list of all letters, the newest first (`[]` if there are none).
+
+**`GET /api/documents/{id}`**
+- Response: HTTP 200 with the letter. An unknown `id` returns 404.
+
+**`PATCH /api/documents/{id}/status`**
+- Request: `{"status": "DONE"}` or `{"status": "OPEN"}`. Any other value returns 400, an unknown `id` 404.
+- Response: HTTP 200 with the changed letter.
+
+**`POST /api/deadlines`**
+- Request: `title` (required, at most 200 characters), `date` (required, `YYYY-MM-DD`, may be in the past) and `description` (optional, at most 5,000 characters).
+- Response: HTTP 201 with `id`, `title`, `date` and `description`. Invalid input returns 400.
+
+**`GET /api/deadlines/{id}/ics`**
+- Response: a `text/calendar` file (RFC 5545) with one all-day event. An unknown `id` returns 404.
+- Every deadline keeps its own calendar ID (`UID`), so calendar apps can recognise the same event when the file is imported again.
+
+**`GET /api/offices`**
+- Request: `query` (required, at most 200 characters) and `city` (optional; added to the search if `query` does not contain it).
+- Response: HTTP 200 with `name`, `address`, `latitude`, `longitude` and `openingHours` (OpenStreetMap format such as `Mo-Fr 08:00-12:00`, or `null` if unknown).
+- HTTP 404 means "no matching office". A result counts only if it is an office or public building, its name contains the first search word, and all other words are in its name or address. If several places fit equally well (for example "Finanzamt Berlin"), the answer is also 404, because a wrong office is worse than none.
+- Steps: cache, Nominatim (address and coordinates), Overpass (opening hours of the same name within 150 m). If only Overpass fails, the office is returned without opening hours.
+- The cache keeps every result, also "not found", for 30 days. Errors are not cached. Nominatim gets at most one request per second.
+- Errors use the same format as below: 400, 429, 502, 503 or 504.
 
 **`POST /internal/analyse`**
 - Request: `{"text": "<letter text>"}`, not blank, at most 20,000 characters. Response: the JSON of §1.6.

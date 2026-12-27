@@ -108,6 +108,7 @@ The ticket that creates a build, test or start command also adds it here.
 - Stop the backend: docker compose down (add -v to also delete the database)
 - Run the backend tests with JDK 21 or newer: cd backend, then ./mvnw test
 - Run the backend tests without a local JDK 21, from the project folder (the tests read docs/): docker run --rm -v "$PWD:/repo" -v briefly-m2:/root/.m2 -w /repo/backend eclipse-temurin:21.0.13_9-jdk-alpine sh ./mvnw -B test
-- Smoke test of the running backend in mock mode (gateway, AI service, database; adds 10 letters to the database): python tools/smoke-test/check_backend.py
+- Smoke test of the running backend in mock mode (combined result, list, read and status of letters, calendar files, office search, database; adds 10 letters and 7 deadlines to the database, the first run needs the internet): python tools/smoke-test/check_backend.py
+- Try the 7 public endpoints by hand: import tools/postman/briefly.postman_collection.json into Postman and run it from top to bottom (adds 1 letter and 2 deadlines).
 - Switch the AI Analysis Service between saved answers and real Gemini calls: set AI_MODE=mock (default) or AI_MODE=gemini in .env, then docker compose up -d. Real calls use the free quota, ask Pawan first.
 - Ports: gateway 8080, document 8081, ai-analysis 8082, deadline 8083, location 8084. Health: /actuator/health. Swagger UI: /swagger-ui.html on 8081 to 8084.

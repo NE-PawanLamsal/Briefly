@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: document-service
+  jackson:
+    datatype:
+      enum:
+        fail-on-numbers-for-enums: true   # {"status": 1} is an error, not "the second value"
   datasource:
     # Own schema "documents" in the shared PostgreSQL instance (architecture.md 1.2). Password only from the environment.
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:briefly}?currentSchema=documents
@@ -23,9 +27,17 @@ spring:
           default:
             connect-timeout: 2000
             read-timeout: 65000   # longer than the 60 s Gemini timeout, so the AI service can report the error itself
+          deadline-service:
+            connect-timeout: 2000
+            read-timeout: 5000
+          location-service:
+            connect-timeout: 2000
+            read-timeout: 15000   # Nominatim (5 s) and Overpass (8 s) one after the other
 
 briefly:
   ai-analysis-url: ${AI_ANALYSIS_URL:http://localhost:8082}
+  deadline-url: ${DEADLINE_SERVICE_URL:http://localhost:8083}
+  location-url: ${LOCATION_SERVICE_URL:http://localhost:8084}
 
 management:
   endpoints:

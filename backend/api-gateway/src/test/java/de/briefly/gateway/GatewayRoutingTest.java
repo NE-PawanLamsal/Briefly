@@ -2,6 +2,7 @@ package de.briefly.gateway;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -27,12 +28,12 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Checks which paths the gateway forwards, with a fake Document Service behind it. */
+/** Checks which paths the gateway forwards, with one fake service behind all routes. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class GatewayRoutingTest {
 
-    private static final HttpServer DOCUMENT_SERVICE = startFakeDocumentService();
+    private static final HttpServer SERVICE = startFakeService();
     private static final List<String> FORWARDED = new CopyOnWriteArrayList<>();
     private static volatile int serviceStatus;
 
@@ -40,13 +41,15 @@ class GatewayRoutingTest {
     private MockMvc mockMvc;
 
     @DynamicPropertySource
-    static void useFakeDocumentService(DynamicPropertyRegistry registry) {
-        registry.add("DOCUMENT_SERVICE_URL", () -> "http://localhost:" + DOCUMENT_SERVICE.getAddress().getPort());
+    static void useFakeService(DynamicPropertyRegistry registry) {
+        for (String name : List.of("DOCUMENT_SERVICE_URL", "DEADLINE_SERVICE_URL", "LOCATION_SERVICE_URL")) {
+            registry.add(name, () -> "http://localhost:" + SERVICE.getAddress().getPort());
+        }
     }
 
     @AfterAll
-    static void stopFakeDocumentService() {
-        DOCUMENT_SERVICE.stop(0);
+    static void stopFakeService() {
+        SERVICE.stop(0);
     }
 
     @BeforeEach
@@ -68,7 +71,24 @@ class GatewayRoutingTest {
     void forwardsPathsBelowDocuments() throws Exception {
         serviceStatus = 200;
         mockMvc.perform(get("/api/documents/7")).andExpect(status().isOk());
-        assertThat(FORWARDED).containsExactly("GET /api/documents/7 ");
+        mockMvc.perform(patch("/api/documents/7/status").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk());
+        assertThat(FORWARDED).containsExactly("GET /api/documents/7 ", "PATCH /api/documents/7/status {}");
+    }
+
+    @Test
+    void forwardsDeadlines() throws Exception {
+        serviceStatus = 200;
+        mockMvc.perform(post("/api/deadlines").contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/deadlines/1/ics")).andExpect(status().isOk());
+        assertThat(FORWARDED).containsExactly("POST /api/deadlines {}", "GET /api/deadlines/1/ics ");
+    }
+
+    @Test
+    void forwardsAnOfficeSearchWithItsParameters() throws Exception {
+        serviceStatus = 200;
+        mockMvc.perform(get("/api/offices").queryParam("query", "Bürgeramt Hildesheim")).andExpect(status().isOk());
+        assertThat(FORWARDED).containsExactly("GET /api/offices?query=B%C3%BCrgeramt%20Hildesheim ");
     }
 
     @ParameterizedTest
@@ -79,7 +99,7 @@ class GatewayRoutingTest {
         assertThat(FORWARDED).isEmpty();
     }
 
-    private static HttpServer startFakeDocumentService() {
+    private static HttpServer startFakeService() {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
             server.createContext("/", exchange -> {
