@@ -36,6 +36,11 @@ class DocumentApplicationTest {
     void openApiDocsAreAvailable() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.info.title").value("Briefly Document Service API"));
+                .andExpect(jsonPath("$.info.title").value("Briefly Document Service API"))
+                .andExpect(jsonPath("$.paths['/api/documents'].post").exists())
+                .andExpect(jsonPath("$.paths['/api/documents'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/documents/{id}'].get.responses['400']").exists())
+                .andExpect(jsonPath("$.paths['/api/documents/{id}'].get.responses['404']").exists())
+                .andExpect(jsonPath("$.paths['/api/documents/{id}/status'].patch.responses['400']").exists());
     }
 }

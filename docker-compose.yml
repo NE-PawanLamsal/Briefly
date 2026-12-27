@@ -35,6 +35,8 @@ services:
     restart: unless-stopped
     environment:
       DOCUMENT_SERVICE_URL: http://document-service:8081
+      DEADLINE_SERVICE_URL: http://deadline-service:8083
+      LOCATION_SERVICE_URL: http://location-service:8084
     ports:
       - "8080:8080"   # the only port the app will use
     healthcheck:
@@ -50,6 +52,8 @@ services:
     environment:
       <<: *db-env
       AI_ANALYSIS_URL: http://ai-analysis-service:8082
+      DEADLINE_SERVICE_URL: http://deadline-service:8083
+      LOCATION_SERVICE_URL: http://location-service:8084
     ports:
       - "127.0.0.1:8081:8081"   # local only, for Swagger UI during development
     healthcheck:
@@ -98,7 +102,9 @@ services:
   location-service:
     <<: *service
     build: { context: ./backend, args: { SERVICE: location-service } }
-    environment: *db-env
+    environment:
+      <<: *db-env
+      OSM_USER_AGENT: ${OSM_USER_AGENT:-}
     ports:
       - "127.0.0.1:8084:8084"
     healthcheck:

@@ -11,6 +11,8 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: update   # creates the table on the first start and adds new columns later
     properties:
       hibernate:
         default_schema: deadlines

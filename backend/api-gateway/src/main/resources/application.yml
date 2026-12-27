@@ -7,7 +7,7 @@ spring:
   http:
     clients:
       connect-timeout: 2s
-      read-timeout: 70s   # longer than the 65 s of the Document Service, so its error message reaches the app
+      read-timeout: 95s   # longer than the Document Service needs at most (AI 67 s + deadline 7 s + location 17 s)
   cloud:
     gateway:
       server:
@@ -18,6 +18,14 @@ spring:
               uri: ${DOCUMENT_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/documents,/api/documents/**
+            - id: deadline-service
+              uri: ${DEADLINE_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/deadlines,/api/deadlines/**
+            - id: location-service
+              uri: ${LOCATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/offices
 
 management:
   endpoints:

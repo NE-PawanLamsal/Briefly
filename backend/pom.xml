@@ -31,6 +31,7 @@
         <spring-cloud.version>2026.0.1</spring-cloud.version>
         <springdoc.version>3.3.1</springdoc.version>
         <google-genai.version>2.12.0</google-genai.version>
+        <ical4j.version>4.5.2</ical4j.version>
         <postgresql.version>42.7.15</postgresql.version>
     </properties>
 
@@ -52,6 +53,11 @@
                 <groupId>com.google.genai</groupId>
                 <artifactId>google-genai</artifactId>
                 <version>${google-genai.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mnode.ical4j</groupId>
+                <artifactId>ical4j</artifactId>
+                <version>${ical4j.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

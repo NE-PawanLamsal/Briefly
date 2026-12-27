@@ -11,9 +11,21 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: update   # creates the table on the first start and adds new columns later
     properties:
       hibernate:
         default_schema: locations
+
+briefly:
+  location:
+    user-agent: ${OSM_USER_AGENT:}   # names the app to OpenStreetMap
+    nominatim-url: https://nominatim.openstreetmap.org
+    nominatim-timeout: 5s
+    nominatim-interval: 1100ms       # the usage policy allows at most 1 request per second
+    overpass-url: https://overpass-api.de
+    overpass-timeout: 8s
+    cache-time: 30d                  # later the office is searched again, because hours and addresses change
 
 management:
   endpoints:

@@ -1,0 +1,295 @@
+{
+  "info": {
+    "name": "Briefly API",
+    "description": "One request for each of the 7 public endpoints, through the API Gateway. Start the backend in mock mode and run the requests from top to bottom.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "documentId",
+      "value": "1"
+    },
+    {
+      "key": "deadlineId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Submit a letter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const letter = pm.response.json();",
+              "pm.test('Analysis, deadline and office are in one answer', () => {",
+              "    pm.expect(letter.analysis.sender).to.eql('Finanzamt Hildesheim');",
+              "    pm.expect(letter.deadline.date).to.eql('2027-01-14');",
+              "    pm.expect(letter.office.name).to.eql('Finanzamt Hildesheim');",
+              "});",
+              "pm.collectionVariables.set('documentId', letter.id);",
+              "if (letter.deadline) {",
+              "    pm.collectionVariables.set('deadlineId', letter.deadline.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "documents"
+          ]
+        },
+        "description": "Sample letter 01. The orchestrator calls AI Analysis, Deadline and Location. The ids are saved for the next requests. The office needs the internet the first time.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"FIKTIVES TESTSCHREIBEN – FICTIONAL SAMPLE LETTER FOR TESTING ONLY. ALL PERSONAL DATA IS INVENTED.\\n\\nFinanzamt Hildesheim\\n31134 Hildesheim\\n\\nHerrn\\nMax Mustermann\\nMusterweg 1\\n31141 Hildesheim\\n\\nSteuernummer: 30/000/00000\\nDatum: 10.12.2026\\n\\nEinkommensteuererklärung 2025\\nAnforderung von Unterlagen\\n\\nSehr geehrter Herr Mustermann,\\n\\nfür die Bearbeitung Ihrer Einkommensteuererklärung 2025 benötige ich noch folgende Unterlagen:\\n\\n1. eine Kopie Ihres Mietvertrags für die Wohnung in Hildesheim,\\n2. eine Bescheinigung Ihrer Hochschule über die im Jahr 2025 gezahlten Semesterbeiträge.\\n\\nBitte reichen Sie die Unterlagen bis zum 14.01.2027 ein. Sie können die Unterlagen per Post senden oder elektronisch über Mein ELSTER übermitteln.\\n\\nSollten die Unterlagen bis zu diesem Datum nicht vorliegen, muss ich die Steuer auf Grundlage der vorhandenen Angaben festsetzen. Die von Ihnen geltend gemachten Aufwendungen können dann gegebenenfalls nicht berücksichtigt werden.\\n\\nFür Rückfragen stehe ich Ihnen gern zur Verfügung.\\n\\nMit freundlichen Grüßen\\nIm Auftrag\\nA. Beispiel\\n\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2 List all letters",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('The new letter is first', () => pm.expect(pm.response.json()[0].id).to.eql(Number(pm.collectionVariables.get('documentId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "documents"
+          ]
+        },
+        "description": "Newest letter first."
+      }
+    },
+    {
+      "name": "3 Read one letter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Same deadline', () => pm.expect(pm.response.json().deadline.date).to.eql('2027-01-14'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/{{documentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "documents",
+            "{{documentId}}"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "4 Mark a letter as done",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Status is DONE', () => pm.expect(pm.response.json().status).to.eql('DONE'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/documents/{{documentId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "documents",
+            "{{documentId}}",
+            "status"
+          ]
+        },
+        "description": "Allowed values: OPEN and DONE.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DONE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5 Create a deadline",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('deadlineId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/deadlines",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "deadlines"
+          ]
+        },
+        "description": "Submitting a letter does this automatically.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Finanzamt Hildesheim: send documents\",\n  \"date\": \"2027-01-14\",\n  \"description\": \"Send a copy of the rental contract.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6 Download the calendar file",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Is a calendar file', () => pm.expect(pm.response.text()).to.include('DTSTART;VALUE=DATE:20270114'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/deadlines/{{deadlineId}}/ics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "deadlines",
+            "{{deadlineId}}",
+            "ics"
+          ]
+        },
+        "description": "Use Send and Download to save the .ics file."
+      }
+    },
+    {
+      "name": "7 Find an office",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Right office', () => pm.expect(pm.response.json().name).to.eql('Finanzamt Hildesheim'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/offices?query=Finanzamt Hildesheim",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "offices"
+          ],
+          "query": [
+            {
+              "key": "query",
+              "value": "Finanzamt Hildesheim"
+            }
+          ]
+        },
+        "description": "Needs the internet the first time, later the cache answers. HTTP 404 means no matching office."
+      }
+    }
+  ]
+}
